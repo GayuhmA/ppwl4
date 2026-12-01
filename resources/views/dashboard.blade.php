@@ -32,6 +32,14 @@
         <div class="col-sm-6 col-xl-3">
             <x-stat-card label="Pesan Belum Dibaca" :value="$unreadMessages" color="text-danger" />
         </div>
+        @if (auth()->user()->email === 'admin@example.com')
+            <div class="col-sm-6 col-xl-3">
+                <x-stat-card label="Job Pending" :value="$pendingJobs" color="text-warning" />
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <x-stat-card label="Job Failed" :value="$failedJobs" color="text-danger" />
+            </div>
+        @endif
     </div>
 
     <div class="alert alert-light border mb-4">
@@ -60,6 +68,43 @@
                 </table>
             </div>
         </div>
+        @if (auth()->user()->email === 'admin@example.com')
+            <div class="col-lg-6">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0">Status Cache Portfolio</h2>
+                    <form action="{{ route('admin.cache.clear') }}" method="POST" class="m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Bersihkan Semua Cache</button>
+                    </form>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0 align-middle">
+                        <thead>
+                            <tr><th>Cache Key</th><th>Status</th><th>Aksi</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($cacheStatuses as $key => $isCached)
+                                <tr>
+                                    <td><code>{{ $key }}</code></td>
+                                    <td>
+                                        <span class="badge {{ $isCached ? 'text-bg-success' : 'text-bg-secondary' }}">
+                                            {{ $isCached ? 'HIT (Tersimpan)' : 'MISS (Kosong)' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <form action="{{ route('admin.cache.clear') }}" method="POST" class="m-0">
+                                            @csrf
+                                            <input type="hidden" name="key" value="{{ $key }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">Bersihkan</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @endif
     </div>
 
     <h2 class="h5 mb-3">5 Project Terbaru</h2>

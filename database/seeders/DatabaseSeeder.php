@@ -25,6 +25,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             CategorySeeder::class,
             SkillSeeder::class,
+            ExperienceSeeder::class,
+            EducationSeeder::class,
             ProjectTableSeeder::class,
             RandomProjectTableSeeder::class,
         ]);

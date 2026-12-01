@@ -11,6 +11,8 @@
             @if (auth()->user()->email === 'admin@example.com')
                 <a href="{{ route('projects.index') }}">Kelola Projects</a>
                 <a href="{{ route('skills.index') }}">Skills</a>
+                <a href="{{ route('experiences.index') }}">Experiences</a>
+                <a href="{{ route('educations.index') }}">Educations</a>
                 <a href="{{ route('contacts.index') }}">Messages</a>
             @endif
 

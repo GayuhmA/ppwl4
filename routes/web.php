@@ -3,6 +3,8 @@
 use App\Http\Controllers\ContactAdminController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EducationController;
+use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
@@ -10,9 +12,9 @@ use App\Http\Controllers\ProjectGalleryController;
 use App\Http\Controllers\SkillController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('home'))->name('home');
-Route::get('/about', fn () => view('about'))->name('about');
-Route::get('/education', fn () => view('education'))->name('education');
+Route::get('/', [PortfolioController::class, 'home'])->name('home');
+Route::get('/about', [PortfolioController::class, 'about'])->name('about');
+Route::get('/education', [PortfolioController::class, 'education'])->name('education');
 Route::get('/projects', [PortfolioController::class, 'projects'])->name('portfolio.projects');
 Route::get('/projects/{project:slug}', [PortfolioController::class, 'show'])
     ->name('portfolio.projects.show');
@@ -36,6 +38,7 @@ Route::middleware('auth')->group(function () {
 
 Route::prefix('post')->middleware(['auth', 'admin'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index']);
+    Route::post('cache/clear', [DashboardController::class, 'clearCache'])->name('admin.cache.clear');
     Route::get('contacts', [ContactAdminController::class, 'index'])->name('contacts.index');
     Route::get('contacts/{contact}', [ContactAdminController::class, 'show'])->name('contacts.show');
     Route::post('projects/{project}/gallery', [ProjectGalleryController::class, 'store'])
@@ -46,6 +49,8 @@ Route::prefix('post')->middleware(['auth', 'admin'])->group(function () {
         ->name('projects.gallery.destroy');
     Route::resource('projects', ProjectController::class);
     Route::resource('skills', SkillController::class)->only(['index', 'edit', 'update']);
+    Route::resource('experiences', ExperienceController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
+    Route::resource('educations', EducationController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
 });
 
 require __DIR__.'/auth.php';
