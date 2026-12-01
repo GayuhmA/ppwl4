@@ -4,12 +4,14 @@
         <a href="{{ route('about') }}">About</a>
         <a href="{{ route('education') }}">Education</a>
         <a href="{{ route('portfolio.projects') }}">Projects</a>
+        <a href="{{ route('contact') }}">Contact</a>
 
         @auth
             <a href="{{ route('dashboard') }}">Dashboard</a>
             @if (auth()->user()->email === 'admin@example.com')
                 <a href="{{ route('projects.index') }}">Kelola Projects</a>
                 <a href="{{ route('skills.index') }}">Skills</a>
+                <a href="{{ route('contacts.index') }}">Messages</a>
             @endif
 
             <a href="{{ route('profile-saya') }}">Profil Saya</a>

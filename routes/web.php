@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\ContactAdminController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProfileController;
@@ -15,6 +17,11 @@ Route::get('/projects', [PortfolioController::class, 'projects'])->name('portfol
 Route::get('/projects/{project:slug}', [PortfolioController::class, 'show'])
     ->name('portfolio.projects.show');
 
+Route::get('/contact', [ContactController::class, 'create'])->name('contact');
+Route::post('/contact', [ContactController::class, 'store'])
+    ->middleware('throttle:contact')
+    ->name('contact.store');
+
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -28,6 +35,9 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::prefix('post')->middleware(['auth', 'admin'])->group(function () {
+    Route::get('dashboard', [DashboardController::class, 'index']);
+    Route::get('contacts', [ContactAdminController::class, 'index'])->name('contacts.index');
+    Route::get('contacts/{contact}', [ContactAdminController::class, 'show'])->name('contacts.show');
     Route::post('projects/{project}/gallery', [ProjectGalleryController::class, 'store'])
         ->name('projects.gallery.store');
     Route::put('projects/{project}/gallery/{image}', [ProjectGalleryController::class, 'update'])

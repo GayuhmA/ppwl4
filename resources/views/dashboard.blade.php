@@ -26,6 +26,12 @@
                          :value="$topSkill ? $topSkill->name . ' (' . $topSkill->level . '%)' : 'Belum ada'"
                          color="text-info" />
         </div>
+        <div class="col-sm-6 col-xl-3">
+            <x-stat-card label="Total Pesan" :value="$totalMessages" color="text-primary" />
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <x-stat-card label="Pesan Belum Dibaca" :value="$unreadMessages" color="text-danger" />
+        </div>
     </div>
 
     <div class="alert alert-light border mb-4">

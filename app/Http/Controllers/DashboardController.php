@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Contact;
 use App\Models\Project;
 use App\Models\ProjectImage;
 use App\Models\Skill;
@@ -20,6 +21,8 @@ class DashboardController extends Controller
             'topSkill' => Skill::orderByDesc('level')->orderBy('name')->first(),
             'categories' => Category::withCount('projects')->orderBy('name')->get(),
             'latestProjects' => Project::with(['category'])->withCount('images')->latest()->take(5)->get(),
+            'totalMessages' => Contact::count(),
+            'unreadMessages' => Contact::where('is_read', false)->count(),
         ]);
     }
 }
