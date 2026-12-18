@@ -26,7 +26,7 @@ class ApiAndContactTest extends TestCase
     {
         $response = $this->get(route('contact'));
         $response->assertOk();
-        $response->assertSee('Hubungi Saya');
+        $response->assertSee('Hubungi saya');
     }
 
     public function test_contact_form_stores_message_successfully(): void
@@ -88,6 +88,7 @@ class ApiAndContactTest extends TestCase
     {
         $admin = User::factory()->create([
             'email' => 'admin@example.com',
+            'role' => 'admin',
         ]);
 
         $contact = Contact::create([
@@ -117,7 +118,7 @@ class ApiAndContactTest extends TestCase
 
     public function test_dashboard_displays_message_counts(): void
     {
-        $admin = User::factory()->create(['email' => 'admin@example.com']);
+        $admin = User::factory()->create(['email' => 'admin@example.com', 'role' => 'admin']);
 
         Contact::create([
             'name' => 'User 1',
@@ -136,8 +137,8 @@ class ApiAndContactTest extends TestCase
         $this->actingAs($admin)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Total Pesan')
-            ->assertSee('Pesan Belum Dibaca')
+            ->assertSee('Pesan masuk')
+            ->assertSee('Pesan belum dibaca')
             ->assertViewHas('totalMessages', 2)
             ->assertViewHas('unreadMessages', 1);
     }

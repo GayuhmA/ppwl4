@@ -16,7 +16,7 @@ class SkillManagementTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
-        $this->actingAs(User::factory()->create(['email' => 'admin@example.com']));
+        $this->actingAs(User::factory()->create(['email' => 'admin@example.com', 'role' => 'admin']));
     }
 
     public function test_admin_can_open_and_update_a_skill(): void

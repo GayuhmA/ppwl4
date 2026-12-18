@@ -138,7 +138,7 @@ class CacheAndQueueTest extends TestCase
 
     public function test_admin_crud_invalidates_relevant_caches(): void
     {
-        $admin = User::factory()->create(['email' => 'admin@example.com']);
+        $admin = User::factory()->create(['email' => 'admin@example.com', 'role' => 'admin']);
         $this->actingAs($admin);
 
         // Warm caches
@@ -271,7 +271,7 @@ class CacheAndQueueTest extends TestCase
 
     public function test_admin_dashboard_displays_cache_and_queue_widgets_and_clears_cache(): void
     {
-        $admin = User::factory()->create(['email' => 'admin@example.com']);
+        $admin = User::factory()->create(['email' => 'admin@example.com', 'role' => 'admin']);
         $member = User::factory()->create(['email' => 'member@example.com']);
 
         Cache::put('portfolio.featured', collect(), 1800);

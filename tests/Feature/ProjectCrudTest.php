@@ -17,7 +17,7 @@ class ProjectCrudTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
-        $this->actingAs(User::factory()->create(['email' => 'admin@example.com']));
+        $this->actingAs(User::factory()->create(['email' => 'admin@example.com', 'role' => 'admin']));
     }
 
     public function test_empty_list_and_create_form_are_available(): void

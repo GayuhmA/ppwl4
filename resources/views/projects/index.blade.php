@@ -3,10 +3,15 @@
 @section('title', 'Daftar Project')
 
 @section('content')
-    <h1 class="h3 mb-3">Daftar Project</h1>
-    <a href="{{ route('projects.create') }}" class="btn btn-primary mb-3">Tambah Project</a>
+    <header class="page-heading d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3">
+        <div>
+            <h1 class="h3">Kelola project</h1>
+            <p class="mb-0">Cari dan perbarui project portfolio.</p>
+        </div>
+        <a href="{{ route('projects.create') }}" class="btn btn-primary">Tambah project</a>
+    </header>
 
-    <form action="{{ route('projects.index') }}" method="GET" class="row g-2 mb-3">
+    <form action="{{ route('projects.index') }}" method="GET" class="row g-3 filter-panel">
         <div class="col-sm-4">
             <label for="search" class="form-label">Cari judul</label>
             <input type="search" name="search" id="search" class="form-control"
@@ -83,7 +88,7 @@
                             @if ($projects->total() > 0)
                                 Tidak ada data pada halaman ini.
                             @elseif ($search !== '' || $status !== '')
-                                Tidak ada project yang cocok dengan filter.
+                                Tidak ada project yang cocok.
                             @else
                                 Belum ada data project.
                             @endif

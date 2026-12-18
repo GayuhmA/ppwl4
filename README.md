@@ -1,100 +1,153 @@
-# Praktikum CRUD Project
+# Portfolio Project
 
-Daftar project tersedia di `/projects`. Tampilannya menggunakan Bootstrap sederhana.
+Aplikasi portfolio berbasis Laravel 12 untuk menampilkan project secara publik dan mengelola konten melalui panel admin. Domain aplikasi adalah katalog project portfolio. Field domain yang ditonjolkan untuk demo adalah `project_date` (tanggal project).
 
-## Seeder dan pagination (pertemuan 8)
+## Fitur
 
-Pastikan koneksi database di `.env` sudah sesuai dan MySQL aktif, lalu jalankan:
+- Halaman publik: beranda, tentang, pendidikan, daftar project, detail project, dan kontak.
+- Daftar project mendukung pencarian, filter kategori dan teknologi, sorting, serta pagination dengan query string.
+- Panel admin mengelola project, kategori, teknologi, skill, pengalaman, pendidikan, galeri gambar, dan pesan kontak.
+- Upload thumbnail/galeri disimpan pada disk `public`; thumbnail lama dihapus saat diganti.
+- API JSON untuk project, kategori, dan teknologi; API serta form kontak memiliki rate limit.
+- Cache untuk konten portfolio dan notifikasi kontak melalui database queue.
 
-```bash
-php artisan migrate
-php artisan db:seed
-```
+## Persyaratan
 
-`DatabaseSeeder` memanggil `ProjectTableSeeder` untuk 10 project contoh dan
-`RandomProjectTableSeeder` untuk 25 project dengan judul acak. Seeder memakai
-`firstOrCreate()` agar data contoh tidak bertambah dua kali ketika dijalankan ulang.
-Generator acak memakai seed tetap supaya judulnya konsisten antar pemanggilan.
-Data project yang sudah ada tidak dikosongkan atau ditimpa.
+- PHP 8.2 atau lebih baru dan Composer.
+- Node.js 22 atau lebih baru dan npm.
+- Database SQLite untuk penggunaan lokal, atau MariaDB/MySQL.
+- Docker Compose untuk deployment.
 
-Untuk menjalankan salah satu seeder:
-
-```bash
-php artisan db:seed --class=ProjectTableSeeder
-php artisan db:seed --class=RandomProjectTableSeeder
-```
-
-Daftar diurutkan dari tanggal terbaru, dengan 10 data per halaman secara default.
-Form pencarian menyediakan pencarian judul dan pilihan 5, 10, atau 25 data per
-halaman. Pencarian serta jumlah data tetap terbawa pada tautan halaman berikutnya.
-Nomor urut berlanjut antar halaman. Informasi halaman, total hasil pencarian, dan
-jumlah data per halaman ditampilkan di bawah tabel, bersama navigasi Bootstrap.
+## Instalasi lokal
 
 ```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+npm install
 npm run build
+php artisan migrate:fresh --seed
+php artisan storage:link
+```
+
+> **Perhatian:** `migrate:fresh` menghapus seluruh tabel/data pada database yang dikonfigurasi. Gunakan hanya untuk database development/demo yang boleh direset.
+
+Untuk menjalankan web dan worker, buka terminal terpisah:
+
+```bash
+php artisan serve
+php artisan queue:work
+```
+
+Buka `http://127.0.0.1:8000`. Seeder menyiapkan 35 project publik, kategori, teknologi, dan akun admin demo berikut:
+
+- Email: `admin@example.com`
+- Password: `admin123`
+
+Ganti password demo sebelum deployment yang dapat diakses publik.
+
+## Endpoint API
+
+Semua endpoint GET berikut memakai prefix `/api`:
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| GET | `/api/projects` | Daftar project terbit; menerima `search`, `category`, dan `page` |
+| GET | `/api/projects/{slug}` | Detail project berdasarkan slug |
+| GET | `/api/categories` | Daftar kategori |
+| GET | `/api/technologies` | Daftar teknologi (padanan tag pada domain aplikasi) |
+
+API dibatasi 60 request per menit per IP. Form `POST /contact` dibatasi 3 request per menit per IP.
+
+## ERD
+
+```mermaid
+erDiagram
+    CATEGORIES ||--o{ PROJECTS : groups
+    PROJECTS ||--o{ PROJECT_IMAGES : has
+    PROJECTS ||--o{ PROJECT_TECHNOLOGY : uses
+    TECHNOLOGIES ||--o{ PROJECT_TECHNOLOGY : labels
+    PROJECTS {
+        bigint id PK
+        bigint category_id FK
+        string title
+        string slug UK
+        text description
+        string short_description
+        string thumbnail
+        string status
+        date project_date
+        boolean is_featured
+    }
+    CATEGORIES {
+        bigint id PK
+        string name UK
+        string slug UK
+    }
+    TECHNOLOGIES {
+        bigint id PK
+        string name UK
+        string slug UK
+    }
+    PROJECT_TECHNOLOGY {
+        bigint project_id PK, FK
+        bigint technology_id PK, FK
+    }
+    PROJECT_IMAGES {
+        bigint id PK
+        bigint project_id FK
+        string image
+        string caption
+        int sort_order
+    }
+    CONTACTS {
+        bigint id PK
+        string name
+        string email
+        string subject
+        text message
+        boolean is_read
+    }
+```
+
+## Test
+
+```bash
 php artisan test
 ```
 
-Pengujian memakai SQLite sementara sesuai `phpunit.xml`.
+## Deployment dengan Docker Compose
 
----
+Atur `.env` pada server dengan konfigurasi database MariaDB yang dipakai Compose:
 
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=http://IP-SERVER:PORT
+DB_CONNECTION=mysql
+DB_HOST=db
+DB_PORT=3306
+DB_DATABASE=portfolio
+DB_USERNAME=portfolio
+DB_PASSWORD=GANTI_PASSWORD_DATABASE
+DB_ROOT_PASSWORD=GANTI_PASSWORD_ROOT
+QUEUE_CONNECTION=database
+CACHE_STORE=database
+FILESYSTEM_DISK=public
+```
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Pertahankan `APP_KEY` yang sudah dibuat dan jangan masukkan `.env` ke Git atau tampilkan dalam rekaman. Jalankan dari folder repository:
 
-## About Laravel
+```bash
+APP_PORT=PORT_DARI_DOSEN docker compose up -d --build
+docker compose exec app php artisan migrate --seed --force
+docker compose ps
+```
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Ganti `PORT_DARI_DOSEN` dan `APP_URL` sesuai detail server. Buka `http://IP-SERVER:PORT` untuk memastikan aplikasi merespons. Service `queue` menjalankan worker. Volume Compose menyimpan database dan file upload. Untuk melihat log: `docker compose logs -f app queue db`.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Video UAS
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Tambahkan link video yang sudah diunggah dan dapat dibuka oleh siapa saja yang memiliki link:
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Video UAS: **TODO — isi setelah video diunggah**

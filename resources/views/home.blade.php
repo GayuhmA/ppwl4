@@ -3,59 +3,71 @@
 @section('title', 'Home Portfolio')
 
 @section('content')
-    <h1 class="h3 mb-3">Selamat Datang</h1>
-    <p class="text-muted mb-4">Ini adalah halaman home portfolio saya.</p>
+    <header class="page-heading">
+        <p class="text-uppercase small fw-semibold text-primary mb-2">Portfolio</p>
+        <h1 class="display-6 mb-2">Project dan karya yang saya kerjakan</h1>
+        <p class="page-intro mb-3">Jelajahi project, teknologi yang digunakan, dan keterampilan yang saya kembangkan.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('portfolio.projects') }}" class="btn btn-primary">Jelajahi project</a>
+            <a href="{{ route('contact') }}" class="btn btn-outline-secondary">Hubungi saya</a>
+        </div>
+    </header>
 
-    <section class="mb-5">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h4 mb-0">Project Unggulan</h2>
-            <a href="{{ route('portfolio.projects') }}" class="btn btn-sm btn-outline-primary">Semua Project</a>
+    <section class="section-block">
+        <div class="section-heading">
+            <h2>Project unggulan</h2>
+            <a href="{{ route('portfolio.projects') }}" class="btn btn-sm btn-outline-primary">Lihat semua project</a>
         </div>
 
-        <div class="row g-4">
+        <div class="project-grid {{ $featured->count() === 1 ? 'is-single' : '' }}">
             @forelse ($featured as $project)
-                <div class="col-md-6 col-lg-4">
-                    <article class="card h-100 shadow-sm">
+                <article class="card project-card h-100">
+                    <a class="project-card-media" href="{{ route('portfolio.projects.show', ['project' => $project->slug]) }}"
+                       aria-label="Lihat detail {{ $project->title }}">
                         @if ($project->thumbnail)
-                            <img src="{{ asset('storage/' . $project->thumbnail) }}"
-                                 alt="{{ $project->title }}" class="card-img-top"
-                                 style="height: 200px; object-fit: cover">
+                            <img src="{{ asset('storage/' . $project->thumbnail) }}" alt="">
+                        @else
+                            <span class="project-placeholder" aria-hidden="true">Preview project</span>
                         @endif
-                        <div class="card-body d-flex flex-column">
-                            <h3 class="h5 card-title">{{ $project->title }}</h3>
-                            @if ($project->category)
-                                <p class="small text-muted mb-2">Kategori: {{ $project->category->name }}</p>
-                            @endif
-                            <p class="card-text text-muted">
-                                {{ \Illuminate\Support\Str::limit($project->short_description ?: $project->description, 120) }}
-                            </p>
-                            <a href="{{ route('portfolio.projects.show', ['project' => $project->slug]) }}"
-                               class="btn btn-primary btn-sm mt-auto align-self-start">Lihat Project</a>
-                        </div>
-                    </article>
-                </div>
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        @if ($project->category)
+                            <p class="project-meta">{{ $project->category->name }}</p>
+                        @endif
+                        <h3 class="h5 card-title">
+                            <a href="{{ route('portfolio.projects.show', ['project' => $project->slug]) }}">
+                                {{ $project->title }}
+                            </a>
+                        </h3>
+                        <p class="card-text text-muted">
+                            {{ \Illuminate\Support\Str::limit($project->short_description ?: $project->description, 160) }}
+                        </p>
+                        <a href="{{ route('portfolio.projects.show', ['project' => $project->slug]) }}"
+                           class="project-detail-link mt-auto">Lihat detail <span aria-hidden="true">→</span></a>
+                    </div>
+                </article>
             @empty
-                <p class="text-muted">Belum ada project unggulan.</p>
+                <div class="empty-state">
+                    <h3 class="h5">Project unggulan belum tersedia</h3>
+                    <p class="text-muted mb-3">Lihat semua project yang sudah dipublikasikan.</p>
+                    <a href="{{ route('portfolio.projects') }}" class="btn btn-outline-primary btn-sm">Lihat semua project</a>
+                </div>
             @endforelse
         </div>
     </section>
 
-    <section>
-        <h2 class="h4 mb-3">Skills</h2>
-        <div class="row g-3">
+    <section class="section-block">
+        <div class="section-heading"><h2>Keahlian</h2></div>
+        <div class="skill-grid">
             @forelse ($skills as $skill)
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between mb-1">
-                                <strong>{{ $skill->name }}</strong>
-                                <span>{{ $skill->level }}%</span>
-                            </div>
-                            <div class="progress" role="progressbar" aria-label="Level {{ $skill->name }}"
-                                 aria-valuenow="{{ $skill->level }}" aria-valuemin="0" aria-valuemax="100">
-                                <div class="progress-bar" style="width: {{ $skill->level }}%"></div>
-                            </div>
-                        </div>
+                <div class="card skill-card h-100">
+                    <div class="d-flex justify-content-between mb-2">
+                        <strong>{{ $skill->name }}</strong>
+                        <span class="text-muted small">{{ $skill->level }}%</span>
+                    </div>
+                    <div class="progress" role="progressbar" aria-label="Level {{ $skill->name }}"
+                         aria-valuenow="{{ $skill->level }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar" style="width: {{ $skill->level }}%"></div>
                     </div>
                 </div>
             @empty

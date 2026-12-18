@@ -21,7 +21,7 @@ class ProjectPaginationTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
-        $this->actingAs(User::factory()->create(['email' => 'admin@example.com']));
+        $this->actingAs(User::factory()->create(['email' => 'admin@example.com', 'role' => 'admin']));
     }
 
     public function test_seeders_can_run_separately_and_again_without_removing_existing_data(): void

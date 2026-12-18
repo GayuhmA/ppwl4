@@ -23,7 +23,7 @@ class DashboardUploadGalleryTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
-        $this->admin = User::factory()->create(['email' => 'admin@example.com']);
+        $this->admin = User::factory()->create(['email' => 'admin@example.com', 'role' => 'admin']);
         $this->actingAs($this->admin);
         Storage::fake('public');
     }
@@ -64,8 +64,9 @@ class DashboardUploadGalleryTest extends TestCase
             ->assertViewHas('categories', fn ($categories) => $categories->firstWhere('name', 'Web')->projects_count === 2
                 && $categories->firstWhere('name', 'Mobile')->projects_count === 0)
             ->assertSee('Project dengan thumbnail')
-            ->assertSee('Published + Draft:')
-            ->assertSee('Laravel (90%)')
+            ->assertSee('Published')
+            ->assertSee('Draft')
+            ->assertSee('Project per kategori')
             ->assertSee('2 gambar');
     }
 
@@ -202,7 +203,9 @@ class DashboardUploadGalleryTest extends TestCase
     {
         $project = Project::create([
             'title' => 'Project publik',
+            'slug' => 'project-publik',
             'description' => 'Deskripsi project yang tampil untuk publik.',
+            'status' => 'published',
             'thumbnail' => 'projects/thumbnails/public.jpg',
         ]);
         $project->images()->create([

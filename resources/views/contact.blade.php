@@ -3,49 +3,43 @@
 @section('title', 'Kontak')
 
 @section('content')
-<div class="max-w-xl mx-auto bg-white rounded-lg shadow-sm p-6 border border-gray-200" style="max-width: 600px; margin: 0 auto;">
-    <h1 class="text-3xl font-bold text-gray-900 mb-4 h3 fw-bold">Hubungi Saya</h1>
+    <div class="contact-layout">
+        <header class="page-heading">
+            <h1 class="h3">Hubungi saya</h1>
+            <p class="mb-0">Kirim pesan melalui formulir berikut.</p>
+        </header>
 
-    @if (session('success'))
-        <div class="bg-green-100 text-green-700 px-4 py-3 rounded mb-4 alert alert-success">{{ session('success') }}</div>
-    @endif
+        <form action="{{ route('contact.store') }}" method="POST" class="panel contact-form">
+            @csrf
+            <div class="mb-3">
+                <label for="name" class="form-label">Nama</label>
+                <input type="text" name="name" id="name" value="{{ old('name') }}"
+                       class="form-control @error('name') is-invalid @enderror" autocomplete="name" required>
+                @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
 
-    <form action="{{ route('contact.store') }}" method="POST" class="space-y-4">
-        @csrf
-        <div class="mb-3">
-            <label for="name" class="block text-sm font-semibold mb-1 form-label fw-semibold">Nama</label>
-            <input type="text" name="name" id="name" value="{{ old('name') }}" class="w-full border rounded px-3 py-2 form-control @error('name') is-invalid @enderror">
-            @error('name')
-                <div class="text-danger small mt-1 text-red-500 text-sm">{{ $message }}</div>
-            @enderror
-        </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" name="email" id="email" value="{{ old('email') }}"
+                       class="form-control @error('email') is-invalid @enderror" autocomplete="email" required>
+                @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
 
-        <div class="mb-3">
-            <label for="email" class="block text-sm font-semibold mb-1 form-label fw-semibold">Email</label>
-            <input type="email" name="email" id="email" value="{{ old('email') }}" class="w-full border rounded px-3 py-2 form-control @error('email') is-invalid @enderror">
-            @error('email')
-                <div class="text-danger small mt-1 text-red-500 text-sm">{{ $message }}</div>
-            @enderror
-        </div>
+            <div class="mb-3">
+                <label for="subject" class="form-label">Subjek <span class="text-muted fw-normal">(opsional)</span></label>
+                <input type="text" name="subject" id="subject" value="{{ old('subject') }}"
+                       class="form-control @error('subject') is-invalid @enderror">
+                @error('subject')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
 
-        <div class="mb-3">
-            <label for="subject" class="block text-sm font-semibold mb-1 form-label fw-semibold">Subjek</label>
-            <input type="text" name="subject" id="subject" value="{{ old('subject') }}" class="w-full border rounded px-3 py-2 form-control @error('subject') is-invalid @enderror">
-            @error('subject')
-                <div class="text-danger small mt-1 text-red-500 text-sm">{{ $message }}</div>
-            @enderror
-        </div>
+            <div class="mb-4">
+                <label for="message" class="form-label">Pesan</label>
+                <textarea name="message" id="message" rows="5"
+                          class="form-control @error('message') is-invalid @enderror" required>{{ old('message') }}</textarea>
+                @error('message')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
 
-        <div class="mb-3">
-            <label for="message" class="block text-sm font-semibold mb-1 form-label fw-semibold">Pesan</label>
-            <textarea name="message" id="message" rows="5" class="w-full border rounded px-3 py-2 form-control @error('message') is-invalid @enderror">{{ old('message') }}</textarea>
-            @error('message')
-                <div class="text-danger small mt-1 text-red-500 text-sm">{{ $message }}</div>
-            @enderror
-        </div>
-
-        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded btn btn-primary">Kirim Pesan</button>
-    </form>
-</div>
+            <button type="submit" class="btn btn-primary">Kirim pesan</button>
+        </form>
+    </div>
 @endsection
-

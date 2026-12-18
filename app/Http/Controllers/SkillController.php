@@ -17,6 +17,21 @@ class SkillController extends Controller
         return view('skills.index', compact('skills'));
     }
 
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100', 'unique:skills,name'],
+            'level' => ['required', 'integer', 'between:0,100'],
+        ]);
+
+        Skill::create($validated);
+
+        Cache::forget('portfolio.skills');
+
+        return redirect()->route('skills.index')
+            ->with('success', 'Skill berhasil ditambahkan.');
+    }
+
     public function edit(Skill $skill): View
     {
         return view('skills.edit', compact('skill'));
@@ -35,5 +50,15 @@ class SkillController extends Controller
 
         return redirect()->route('skills.index')
             ->with('success', 'Skill berhasil diperbarui.');
+    }
+
+    public function destroy(Skill $skill): RedirectResponse
+    {
+        $skill->delete();
+
+        Cache::forget('portfolio.skills');
+
+        return redirect()->route('skills.index')
+            ->with('success', 'Skill berhasil dihapus.');
     }
 }

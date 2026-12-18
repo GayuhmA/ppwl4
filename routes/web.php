@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ContactAdminController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectGalleryController;
 use App\Http\Controllers\SkillController;
+use App\Http\Controllers\TechnologyController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PortfolioController::class, 'home'])->name('home');
@@ -48,7 +50,9 @@ Route::prefix('post')->middleware(['auth', 'admin'])->group(function () {
     Route::delete('projects/{project}/gallery/{image}', [ProjectGalleryController::class, 'destroy'])
         ->name('projects.gallery.destroy');
     Route::resource('projects', ProjectController::class);
-    Route::resource('skills', SkillController::class)->only(['index', 'edit', 'update']);
+    Route::resource('categories', CategoryController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
+    Route::resource('technologies', TechnologyController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
+    Route::resource('skills', SkillController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
     Route::resource('experiences', ExperienceController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
     Route::resource('educations', EducationController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
 });

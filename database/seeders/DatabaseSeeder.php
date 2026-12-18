@@ -23,7 +23,9 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call([
+            AdminUserSeeder::class,
             CategorySeeder::class,
+            TechnologySeeder::class,
             SkillSeeder::class,
             ExperienceSeeder::class,
             EducationSeeder::class,

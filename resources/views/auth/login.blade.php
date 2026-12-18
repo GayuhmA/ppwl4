@@ -1,4 +1,5 @@
 <x-guest-layout>
+    <h1 class="h4 mb-4">Masuk ke akun</h1>
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 

@@ -3,9 +3,12 @@
 @section('title', 'Projects')
 
 @section('content')
-    <h1 class="h3 mb-4">Projects</h1>
+    <header class="page-heading">
+        <h1 class="h3">Project</h1>
+        <p class="mb-0">Jelajahi project berdasarkan kategori atau teknologi.</p>
+    </header>
 
-    <form method="GET" action="{{ route('portfolio.projects') }}" class="row g-2 mb-4">
+    <form method="GET" action="{{ route('portfolio.projects') }}" class="row g-3 filter-panel">
         <div class="col-md-4">
             <label for="search" class="form-label">Cari project</label>
             <input type="search" id="search" name="search" class="form-control"
@@ -43,44 +46,64 @@
                 <option value="az" @selected(request('sort') === 'az')>Judul A–Z</option>
             </select>
         </div>
-        <div class="col-12 d-flex gap-2">
-            <button type="submit" class="btn btn-primary">Cari</button>
-            <a href="{{ route('portfolio.projects') }}" class="btn btn-secondary">Reset</a>
+        <div class="col-12 d-flex gap-2 pt-1">
+            <button type="submit" class="btn btn-primary">Terapkan filter</button>
+            <a href="{{ route('portfolio.projects') }}" class="btn btn-outline-secondary">Reset</a>
         </div>
     </form>
 
-    <p class="text-muted">{{ $projects->total() }} hasil ditemukan.</p>
+    <p class="text-muted small mb-3">{{ $projects->total() }} project ditemukan</p>
+    @if (request()->filled('search') || request()->filled('category') || request()->filled('technology') || request()->filled('sort'))
+        <div class="active-filters" aria-label="Filter yang sedang diterapkan">
+            @if (request()->filled('search'))
+                <span class="filter-chip">Kata kunci: {{ request('search') }}</span>
+            @endif
+            @if (request()->filled('category'))
+                <span class="filter-chip">Kategori: {{ $categories->firstWhere('slug', request('category'))?->name ?? request('category') }}</span>
+            @endif
+            @if (request()->filled('technology'))
+                <span class="filter-chip">Teknologi: {{ $technologies->firstWhere('slug', request('technology'))?->name ?? request('technology') }}</span>
+            @endif
+            @if (request()->filled('sort'))
+                <span class="filter-chip">Urutan: {{ ['terbaru' => 'Terbaru', 'terlama' => 'Terlama', 'az' => 'Judul A–Z'][request('sort')] ?? request('sort') }}</span>
+            @endif
+        </div>
+    @endif
 
-    <div class="row g-4">
+    <div class="project-grid {{ $projects->count() === 1 ? 'is-single' : '' }}">
         @forelse ($projects as $project)
-            <div class="col-md-6 col-lg-4">
-                <article class="card h-100 shadow-sm">
+            <article class="card project-card h-100">
+                <a class="project-card-media" href="{{ route('portfolio.projects.show', ['project' => $project->slug]) }}"
+                   aria-label="Lihat detail {{ $project->title }}">
                     @if ($project->thumbnail)
-                        <img src="{{ asset('storage/' . $project->thumbnail) }}"
-                             alt="{{ $project->title }}" class="card-img-top"
-                             style="height: 220px; object-fit: cover">
+                        <img src="{{ asset('storage/' . $project->thumbnail) }}" alt="">
+                    @else
+                        <span class="project-placeholder" aria-hidden="true">Preview project</span>
                     @endif
-                    <div class="card-body d-flex flex-column">
-                        <h2 class="h5 card-title">{{ $project->title }}</h2>
-                        <p class="card-text text-muted">
-                            {{ \Illuminate\Support\Str::limit($project->short_description ?: $project->description, 120) }}
-                        </p>
-                        @if ($project->category)
-                            <p class="small mb-1">Kategori: {{ $project->category->name }}</p>
-                        @endif
+                </a>
+                <div class="card-body d-flex flex-column">
+                    <h2 class="h5 card-title">
+                        <a href="{{ route('portfolio.projects.show', ['project' => $project->slug]) }}">{{ $project->title }}</a>
+                    </h2>
+                    <p class="card-text text-muted">
+                        {{ \Illuminate\Support\Str::limit($project->short_description ?: $project->description, 120) }}
+                    </p>
+                    <p class="project-meta mb-2">
+                        {{ $project->category?->name ?? 'Tanpa kategori' }}
                         @if ($project->technologies->isNotEmpty())
-                            <p class="small text-muted">
-                                Teknologi: {{ $project->technologies->pluck('name')->join(', ') }}
-                            </p>
+                            · {{ $project->technologies->pluck('name')->join(', ') }}
                         @endif
-                        <p class="small text-muted">{{ $project->images_count }} gambar gallery</p>
-                        <a href="{{ route('portfolio.projects.show', ['project' => $project->slug]) }}"
-                           class="btn btn-primary mt-auto align-self-start">Lihat Project</a>
-                    </div>
-                </article>
-            </div>
+                    </p>
+                    <a href="{{ route('portfolio.projects.show', ['project' => $project->slug]) }}"
+                       class="project-detail-link mt-auto">Lihat detail <span aria-hidden="true">→</span></a>
+                </div>
+            </article>
         @empty
-            <p class="text-muted">Tidak ada project yang cocok.</p>
+            <div class="empty-state">
+                <h2 class="h5">Tidak ada project yang cocok</h2>
+                <p class="text-muted mb-3">Coba ubah kata kunci atau hapus filter yang dipilih.</p>
+                <a href="{{ route('portfolio.projects') }}" class="btn btn-outline-primary btn-sm">Hapus semua filter</a>
+            </div>
         @endforelse
     </div>
 

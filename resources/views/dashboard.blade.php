@@ -3,53 +3,44 @@
 @section('title', 'Dashboard Admin')
 
 @section('content')
-    <h1 class="h3 mb-4">Dashboard Admin</h1>
+    <header class="page-heading">
+        <h1 class="h3">Dashboard</h1>
+        <p class="mb-0">Ringkasan portfolio dan aktivitas terbaru.</p>
+    </header>
 
     <div class="row g-3 mb-4">
-        <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Total Projects" :value="$totalProjects" />
+        <div class="col-sm-6 col-xl">
+            <x-stat-card label="Total project" :value="$totalProjects" />
         </div>
-        <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Published" :value="$publishedProjects" color="text-success" />
+        <div class="col-sm-6 col-xl">
+            <x-stat-card label="Total kategori" :value="$totalCategories" />
         </div>
-        <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Draft" :value="$draftProjects" color="text-secondary" />
+        <div class="col-sm-6 col-xl">
+            <x-stat-card label="Total tag / teknologi" :value="$totalTechnologies" />
         </div>
-        <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Dengan Thumbnail" :value="$projectsWithThumbnail" color="text-success" />
+        <div class="col-sm-6 col-xl">
+            <x-stat-card label="Project terbaru" :value="$newestProject" />
         </div>
-        <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Gambar Gallery" :value="$totalGalleryImages" color="text-warning" />
+        <div class="col-sm-6 col-xl">
+            <x-stat-card label="Pesan belum dibaca" :value="$unreadMessages" />
         </div>
-        <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Skill Teratas"
-                         :value="$topSkill ? $topSkill->name . ' (' . $topSkill->level . '%)' : 'Belum ada'"
-                         color="text-info" />
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Total Pesan" :value="$totalMessages" color="text-primary" />
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Pesan Belum Dibaca" :value="$unreadMessages" color="text-danger" />
-        </div>
-        @if (auth()->user()->email === 'admin@example.com')
-            <div class="col-sm-6 col-xl-3">
-                <x-stat-card label="Job Pending" :value="$pendingJobs" color="text-warning" />
-            </div>
-            <div class="col-sm-6 col-xl-3">
-                <x-stat-card label="Job Failed" :value="$failedJobs" color="text-danger" />
-            </div>
-        @endif
     </div>
 
-    <div class="alert alert-light border mb-4">
-        Published + Draft: <strong>{{ $publishedProjects + $draftProjects }}</strong>
-        dari <strong>{{ $totalProjects }}</strong> project.
-    </div>
+    @if (auth()->user()->role === 'admin')
+        <section class="panel dashboard-ops mb-4" aria-label="Status operasional">
+            <div><span class="text-muted">Published</span><strong>{{ $publishedProjects }}</strong></div>
+            <div><span class="text-muted">Draft</span><strong>{{ $draftProjects }}</strong></div>
+            <div><span class="text-muted">Gambar galeri</span><strong>{{ $totalGalleryImages }}</strong></div>
+            <div><span class="text-muted">Pesan masuk</span><strong>{{ $totalMessages }}</strong></div>
+            <div><span class="text-muted">Job Pending</span><strong>{{ $pendingJobs }}</strong></div>
+            <div><span class="text-muted">Job Failed</span><strong>{{ $failedJobs }}</strong></div>
+        </section>
+    @endif
 
     <div class="row g-4 mb-4">
         <div class="col-lg-6">
-            <h2 class="h5 mb-3">Jumlah Project per Kategori</h2>
+            <section class="panel p-3 p-md-4 h-100">
+            <h2 class="h5 mb-3">Project per kategori</h2>
             <div class="table-responsive">
                 <table class="table table-bordered mb-0">
                     <thead>
@@ -67,9 +58,11 @@
                     </tbody>
                 </table>
             </div>
+            </section>
         </div>
-        @if (auth()->user()->email === 'admin@example.com')
+        @if (auth()->user()->role === 'admin')
             <div class="col-lg-6">
+                <section class="panel p-3 p-md-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h2 class="h5 mb-0">Status Cache Portfolio</h2>
                     <form action="{{ route('admin.cache.clear') }}" method="POST" class="m-0">
@@ -103,11 +96,12 @@
                         </tbody>
                     </table>
                 </div>
+                </section>
             </div>
         @endif
     </div>
 
-    <h2 class="h5 mb-3">5 Project Terbaru</h2>
+    <h2 class="h5 mb-3">5 project terbaru</h2>
     <div class="table-responsive">
         <table class="table table-bordered">
             <thead>

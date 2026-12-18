@@ -31,6 +31,9 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'totalProjects' => Project::count(),
+            'totalCategories' => Category::count(),
+            'totalTechnologies' => \App\Models\Technology::count(),
+            'newestProject' => Project::latest()->value('title') ?? 'Belum ada item',
             'publishedProjects' => Project::where('status', 'published')->count(),
             'draftProjects' => Project::where('status', 'draft')->count(),
             'projectsWithThumbnail' => Project::whereNotNull('thumbnail')->count(),
