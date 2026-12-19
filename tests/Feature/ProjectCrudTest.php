@@ -84,11 +84,11 @@ class ProjectCrudTest extends TestCase
         $data = ['title' => str_repeat('A', 200), 'description' => 'Deskripsi project sesudah diedit.'];
 
         $this->put(route('projects.update', $project), $data)
-            ->assertRedirect(route('projects.index'))
+            ->assertRedirect(route('projects.show', $project))
             ->assertSessionHas('success', 'Project berhasil diperbarui.');
 
         $this->assertDatabaseHas('projects', ['id' => $project->id, ...$data]);
-        $this->get(route('projects.index'))->assertSee('Project berhasil diperbarui.');
+        $this->get(route('projects.show', $project))->assertSee('Project berhasil diperbarui.');
     }
 
     #[DataProvider('invalidProjects')]

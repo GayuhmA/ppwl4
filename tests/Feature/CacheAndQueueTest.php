@@ -164,7 +164,7 @@ class CacheAndQueueTest extends TestCase
             'description' => 'Deskripsi lengkap setelah diperbarui.',
             'status' => 'published',
             'is_featured' => 1,
-        ])->assertRedirect(route('projects.index'));
+        ])->assertRedirect(route('projects.show', $project));
         $this->assertFalse(Cache::has('portfolio.featured'));
 
         Cache::put('portfolio.featured', collect(), 1800);

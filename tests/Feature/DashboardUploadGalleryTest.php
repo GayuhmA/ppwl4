@@ -94,7 +94,7 @@ class DashboardUploadGalleryTest extends TestCase
             'category_id' => $category->id,
             'status' => 'draft',
             'thumbnail' => $this->fakePng('replacement.png', 800, 600),
-        ])->assertRedirect(route('projects.index'));
+        ])->assertRedirect(route('projects.show', $project));
 
         $project->refresh();
         Storage::disk('public')->assertMissing($oldThumbnail);

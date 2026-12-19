@@ -40,7 +40,8 @@ class ProjectPaginationTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
         $this->assertDatabaseCount('projects', 36);
-        $this->assertDatabaseCount('users', 2);
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseHas('users', ['email' => 'admin@example.com', 'role' => 'admin']);
         $this->assertDatabaseHas('projects', [
             'id' => $existing->id,
             'description' => 'Data yang sudah dibuat secara manual.',
