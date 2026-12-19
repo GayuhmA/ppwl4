@@ -11,6 +11,17 @@
     @include('partials.navbar')
 
     <main class="container page-main">
+        @if ($errors->any())
+            <div class="alert alert-danger site-alert" role="alert" aria-labelledby="validation-errors-title">
+                <h2 id="validation-errors-title" class="h6 mb-2">Perubahan belum tersimpan. Periksa isian berikut:</h2>
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         @if (session('success'))
             <div class="alert alert-success site-alert" role="status">{{ session('success') }}</div>
         @endif

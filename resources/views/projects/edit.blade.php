@@ -6,7 +6,7 @@
     <h1 class="h3 mb-3">Edit Project</h1>
 
     <form action="{{ route('projects.update', $project) }}" method="POST"
-          enctype="multipart/form-data" class="col-md-8">
+          enctype="multipart/form-data" class="col-md-8" novalidate>
         @csrf
         @method('PUT')
 

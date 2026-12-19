@@ -161,7 +161,7 @@ class ProjectController extends Controller
 
         Cache::forget('portfolio.featured');
 
-        return redirect()->route('projects.index')
+        return redirect()->route('projects.show', $project)
             ->with('success', 'Project berhasil diperbarui.');
     }
 
